@@ -1,0 +1,91 @@
+<!--
+  This file contains common settings for all solution projects.
+-->
+<Project>
+
+  <!--
+     The current version for all projects.
+     If some project has a different version it can be overriden in its *.csproj file.
+  -->
+  <PropertyGroup>
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+  </PropertyGroup>
+
+  <!-- Common build properties. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- By default all projects are neither packable nor publishable. It can be overriden inside the
+       separate *.csproj file. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+
+  <!-- Make internals visible to Castle. It's rerquired for tests and should be applied to both
+      "usual" and "test" projects. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2"/>
+  </ItemGroup>
+
+  <!--
+    The properties below are highly probable subject to customization.
+    For simplicity sake I've not yet bothered about doing it with template parameters.
+  -->
+  <PropertyGroup>
+    <!-- GitHub repository properties. When building with GitHub Actions they are set automatically. -->
+    <GitHubRepository>$(GITHUB_REPOSITORY)</GitHubRepository>
+    <!-- fallback value when built locally -->
+    <GitHubRepository Condition="'$(GITHUB_REPOSITORY)' == ''">nrju/Cdn</GitHubRepository>
+    <GitHubRepositoryOwner>$(GitHubRepository.Split('/')[0])</GitHubRepositoryOwner>
+    <GitHubRepositoryName>$(GitHubRepository.Split('/')[1])</GitHubRepositoryName>
+  </PropertyGroup>
+
+  <!-- The properties below affect assembly (as assembly attributes), NuGet package properties
+       in case the project is packable, and Docker images if it's built with the `msbuild` itself
+       without using Dockerfile. -->
+  <PropertyGroup>
+    <Product>$(GitHubRepository)</Product>
+    <Description>$(GitHubRepository)</Description>
+    <Company>$(GitHubRepositoryOwner)</Company>
+    <Authors>$(GitHubRepositoryOwner)</Authors>
+    <Copyright>© $(GitHubRepositoryOwner), 2025</Copyright>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryName>$(GitHubRepository)</RepositoryName>
+    <RepositoryUrl>https://github.com/$(GitHubRepository)</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageTags><!-- insert package tags here --></PackageTags>
+  </PropertyGroup>
+
+  <!-- Docker publishing default properties
+        https://learn.microsoft.com/en-us/dotnet/core/containers/overview/ -->
+  <PropertyGroup>
+    <ContainerRepository>$(GitHubRepository)</ContainerRepository>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-alpine</ContainerBaseImage>
+    <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
+    <ContainerImageFormat>OCI</ContainerImageFormat>
+
+    <!-- Split version into major, minor and patch -->
+    <Major>$(VersionPrefix.Split('.')[0])</Major>
+    <Minor>$(VersionPrefix.Split('.')[1])</Minor>
+    <Patch>$(VersionPrefix.Split('.')[2])</Patch>
+
+    <!-- Form tags -->
+    <TagMajor>$(Major)</TagMajor>
+    <TagMajorMinor>$(Major).$(Minor)</TagMajorMinor>
+    <TagFull>$(VersionPrefix)</TagFull>
+    <TagLatest>latest</TagLatest>
+
+    <!-- Form final list -->
+    <ContainerImageTags>$(TagMajor);$(TagMajorMinor);$(TagFull);$(TagLatest)</ContainerImageTags>
+
+    <ContainerRegistry>docker.home.arpa:5000</ContainerRegistry>
+    <ContainerRegistry Condition="'$(CI)' != ''">ghcr.io</ContainerRegistry>
+  </PropertyGroup>
+
+</Project>
